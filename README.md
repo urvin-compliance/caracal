@@ -881,7 +881,7 @@ will not operate as expected in the parent Caracal document.
 
 Again, this feature is considered experimental.  Use at your own risk/discretion.
 
-**Only embed documents you trust.** Caracal parses the file you supply and copies its markup into your output, so the embedded document controls part of the result. Caracal also places no limit on how much data it will decompress while reading the file, so a small crafted document can expand to an arbitrarily large one in memory. Documents uploaded by untrusted users should not be passed to `iframe` without your own validation. See [Security](#security).
+**Only embed documents you trust.** Caracal parses the file you supply and copies its markup into your output, so the embedded document controls part of the result. Caracal refuses any single entry that expands past `Caracal::Core::Models::IFrameModel.max_entry_size` (50MB by default), but does not limit the document as a whole. Documents uploaded by untrusted users should not be passed to `iframe` without your own validation. See [Security](#security).
 
 
 ## Template Rendering
