@@ -1,3 +1,10 @@
+#### v1.6.1
+
+* Security
+  * The size limit on documents embedded with `iframe` now applies to the data actually read, not only to the size the archive declares. Previously, with rubyzip older than 3.9.0, a small crafted document could declare a small size and still expand past `IFrameModel.max_entry_size` in memory. See GHSA-fmhr-2h97-2qjq for the underlying rubyzip behaviour. (@dlauer)
+  * Raised the rubyzip floor to 1.3.0, the first version that checks entry sizes when extracting. (@dlauer)
+
+
 #### v1.6.0
 
 * Enhancements

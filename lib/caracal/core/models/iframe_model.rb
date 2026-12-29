@@ -48,16 +48,25 @@ module Caracal
         end
 
         # This method reads a single entry from an embedded document,
-        # refusing anything larger than :max_entry_size.
+        # refusing anything larger than :max_entry_size. The declared size
+        # is only a claim made by the archive, so the read itself is bounded
+        # as well. (rubyzip before 3.9.0 does not check one against the other.)
         #
         def self.read_entry(entry)
           limit = max_entry_size
+          return entry.get_input_stream.read if limit.nil?
 
-          if limit && entry.size > limit
+          if entry.size > limit
             raise Caracal::Errors::InvalidModelError, "iframe entry #{ entry.name } is #{ entry.size } bytes, over the #{ limit } byte limit."
           end
 
-          entry.get_input_stream.read
+          content = entry.get_input_stream.read(limit + 1).to_s
+          if content.bytesize > limit
+            raise Caracal::Errors::InvalidModelError, "iframe entry #{ entry.name } expands past its declared size, over the #{ limit } byte limit."
+          end
+          content
+        rescue ::Zip::EntrySizeError => e
+          raise Caracal::Errors::InvalidModelError, "iframe entry #{ entry.name } does not match its declared size: #{ e.message }"
         end
 
 

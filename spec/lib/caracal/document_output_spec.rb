@@ -286,6 +286,29 @@ describe Caracal::Document do
 
       expect { docx.iframe data: oversized }.to raise_error(Caracal::Errors::InvalidModelError, /over the 1024 byte limit/)
     end
+
+    it 'refuses an entry that declares a small size but expands past the limit' do
+      entry  = Zip::File.open_buffer(StringIO.new(oversized)).glob('word/document.xml').first
+      actual = [entry.size].pack('V')
+      forged = oversized.b.gsub(actual) { [10].pack('V') }
+      docx   = described_class.new('test.docx')
+
+      expect { docx.iframe data: forged }.to raise_error(Caracal::Errors::InvalidModelError, /declared size/)
+    end
+
+    it 'reads an entry of exactly the limit' do
+      entry = Zip::File.open_buffer(StringIO.new(oversized)).glob('word/document.xml').first
+      model.max_entry_size = entry.size
+
+      expect(model.read_entry(entry).bytesize).to eq entry.size
+    end
+
+    it 'reads without a limit when the limit is nil' do
+      entry = Zip::File.open_buffer(StringIO.new(oversized)).glob('word/document.xml').first
+      model.max_entry_size = nil
+
+      expect(model.read_entry(entry).bytesize).to eq entry.size
+    end
   end
 
 
